@@ -1,0 +1,11 @@
+PROGRAM
+    TYPES: Tipo1,Tipo2,Tipo3,Tipo4;
+    INDIVIDUALS: ind1, ind2, ind3, ind4, ind5;
+
+    INSTRUCTIONS:
+       z = Tipo3;
+       {ind1, z} belongs Tipo1;
+       x = ind3;
+       union({ind1, y},{ }) belongs Tipo2;
+       { ind5 } belongs Tipo2;
+       Tipo3 = intersection({ind2},x);

@@ -1,0 +1,104 @@
+TI is a sequential programming language based on the concepts of type and
+individual. A type denotes a set of individuals (including the empty set).
+This set is called the extension. The extension of a type can vary throughout
+the program. An individual can belong to a set of types (including the empty set).
+This set can also vary throughout the program.
+
+Syntactically, a TI program consists of three sections: (a) type declaration,
+(b) individual declaration, and (c) sequence of instructions. Only instructions
+can use variables. The TI variable is used without prior declaration. Its value
+can be an individual or a set of individuals. The value of the variable can
+change throughout the program. Example of a TI program:
+
+PROGRAM
+    TYPES: Tipo1,Tipo2,Tipo3,Tipo4;
+    INDIVIDUALS: ind1, ind2, ind3, ind4, ind5;
+
+    INSTRUCTIONS:
+       {ind1} belongs Tipo1;
+       x = ind3;
+       {ind1,x} belongs Tipo1;
+       union({ind1, x},{ }) belongs Tipo2;
+       {ind5} belongs Tipo2;
+       Tipo3 = intersection({ind2},x);
+       y = Tipo3;
+From a lexical point of view, declared types are named with words beginning with a capital letter (e.g., Type1). Declared individuals and variables are named with words beginning with a lowercase letter (e.g., ind1).
+
+In TI, types can be named or anonymous. In the example program, Type1 is a named
+type. Anonymous types correspond to variables (e.g., y), enumerations of
+individuals/variables (e.g., {ind1, x}), and logical operations (e.g.,
+negation(Type2), intersection(Type1, {ind5}), union({ind1, x}, {})). The
+enumeration is interpreted as the type formed by the enumerated individuals. The
+negation is interpreted as the type formed by the individuals in the program that
+do not belong to the negated type, and the union and intersection of types are
+interpreted in the usual way.
+
+There are 3 types of statements in TI:
+
+1. Assigning an individual or type to a variable. For example:
+x = ind3
+z = {ind1, ind3}
+y = Type2
+z = negation(Type2)
+x = intersection(Type1, {ind5})
+
+2. Adding individuals to a named type. For example:
+{ind1} belongs to Type1
+union({ind1, x}, {}) belongs to Type2
+
+3. Assigning individuals to a named type. For example:
+Type3 = {ind1, ind3}
+Type3 = negation(Type2)
+Type3 = intersection(Type1, x)
+
+PROBLEM: Construct an ANTLR v4/Java parser and an ANTLR v4/Java lexer for the TI
+language. Do not include in the parser textual tokens. Every token must be defined
+in the lexer.
+
+Example of positive program (program without syntax errors):
+
+   PROGRAM
+    TYPES: Tipo1,Tipo2,Tipo3,Tipo4;
+    INDIVIDUALS: ind1, ind2, ind3, ind4, ind5;
+
+    INSTRUCTIONS:
+       z = Tipo3;
+       {ind1, z} belongs Tipo1;
+       x = ind3;
+       union({ind1, y},{ }) belongs Tipo2;
+       { ind5 } belongs Tipo2;
+       Tipo3 = intersection({ind2},x);
+
+Example of negative program (program containing syntx errors):
+
+
+PROGRAM
+    TYPES: Tipo1,Tipo2,Tipo3,tipo4;            //error
+    INDIVIDUALS: ind1, ind2, Ind3, ind4, ind5; //error
+
+    INSTRUCTIONS:
+       {ind1, Tipo1} belongs Tipo1; //error
+       x = ind3;
+       {ind1, x} belongs ind2; //error
+       x = ind2;
+       {ind5} belongs { ind5 }; //error
+       ind4 = intersection(ind5,x);
+
+
+The solution must consider the following relevant design decisions:
+
+	 (1) The language specifies that both declared individuals (e.g.,
+         ind1) and variables (e.g., x) are named with words starting with a lowercase letter.
+         Syntactically, they are indistinguishable and are both captured by the ID token. The
+         grammar is designed to handle this by allowing an ID to appear in various contexts
+         (e.g., in an enumeration {ind1, x}, on the left or right side of an assignment
+         x = ind3).
+
+     (2) A central rule, type_expression, is used to represent any
+         construct that evaluates to a type (a set of individuals). This includes named types
+         (TYPE_ID), variables holding types (ID), anonymous enumerations ({...}), and the
+         result of logical operations (negation, intersection, union). This recursive definition
+         naturally handles the nesting of type operations as seen in complex statements.
+-------------------------------------------------
+Finally, construct a reasoning containing the main design decisions in order to
+justify that the construction problem has been solved.

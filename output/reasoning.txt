@@ -1,0 +1,53 @@
+Justification of Design Decisions
+The construction of the lexer and parser for the TI language was guided by the
+language specification and the constraints of the problem.
+
+Lexical Analysis (TILexer.g4):
+Token Separation: The core design decision in the lexer was to differentiate between
+identifiers for types and identifiers for individuals/variables at the token level,
+as mandated by the language rules. TYPE_ID is defined to match tokens starting with
+an uppercase letter, while ID matches those starting with a lowercase letter. This
+enforces a fundamental language constraint directly in the lexer, which simplifies
+the parser grammar significantly.
+Token Granularity: As per the requirement "Every token must be defined in the lexer,"
+all keywords (PROGRAM, TYPES, etc.) and symbols (SEMI, EQ, etc.) are defined as
+distinct tokens. This avoids the use of string literals in the parser, making the
+grammar more readable, efficient, and easier to maintain.
+Whitespace Handling: A WS rule is defined to match and skip all whitespace characters,
+preventing them from interfering with the parsing logic.
+
+Syntactic Analysis (TIParser.g4):
+Grammar Structure: The parser's structure mirrors the specified three-part structure of
+a TI program (PROGRAM, TYPES, INDIVIDUALS, INSTRUCTIONS). The entry rule program
+explicitly enforces this order.
+Handling Ambiguity of ID: The language specifies that both declared individuals (e.g.,
+ind1) and variables (e.g., x) are named with words starting with a lowercase letter.
+Syntactically, they are indistinguishable and are both captured by the ID token. The
+grammar is designed to handle this by allowing an ID to appear in various contexts
+(e.g., in an enumeration {ind1, x}, on the left or right side of an assignment
+x = ind3). The distinction between a declared individual and a variable is semantic,
+not syntactic. A parser's role is to validate syntax. Therefore, a statement like
+ind4 = ... is considered syntactically valid by this grammar because it matches the
+ID EQ type_expression rule. A subsequent semantic analysis phase, beyond the scope of
+this parser, would be required to flag it as an error because ind4 was declared as a
+static individual.
+type_expression Rule: A central rule, type_expression, is used to represent any
+construct that evaluates to a type (a set of individuals). This includes named types
+(TYPE_ID), variables holding types (ID), anonymous enumerations ({...}), and the
+result of logical operations (negation, intersection, union). This recursive definition
+naturally handles the nesting of type operations as seen in complex statements.
+Error Detection: The grammar is precise enough to detect all syntax errors listed in
+the "negative program" example:
+tipo4: Correctly rejected because the type_declaration_list rule expects a TYPE_ID
+token, but tipo4 is tokenized as an ID.
+Ind3: Correctly rejected because the individual_declaration_list rule expects an
+ID token, but Ind3 is tokenized as a TYPE_ID.
+{ind1, Tipo1}: Correctly rejected because the id_list within an enumeration only
+allows ID tokens, not TYPE_ID.
+... belongs ind2: Correctly rejected as the addition rule requires a TYPE_ID after
+the BELONGS keyword, not an ID.
+... belongs {ind5}: Correctly rejected because a TYPE_ID is expected, not an opening
+brace {.
+By separating lexical and syntactic concerns and creating rules that directly map
+to the language constructs, the resulting ANTLR grammar correctly solves the problem
+of parsing the TI language.

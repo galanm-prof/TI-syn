@@ -1,0 +1,65 @@
+Reasoning and Design Decisions
+This ANTLR v4 grammar successfully solves the construction problem by adhering to the
+specified requirements and implementing key design decisions that reflect the structure
+of the TI language.
+
+1. Strict Separation of Lexer and Parser Rules
+As required, the grammar is designed with a clear distinction between the parser and
+the lexer.
+Lexer: The lexer's responsibility is to scan the input text and convert it into a
+stream of tokens. All textual elements, such as keywords (PROGRAM, TYPES), operators
+(=, ;), and patterns for identifiers (TYPE_ID, ID), are explicitly defined as lexer
+rules. This fulfills the constraint that "Every token must be defined in the
+lexer." The WS (whitespace) rule is defined to be skipped, so it does not interfere
+with the parsing logic.
+
+Parser: The parser rules (program, statement, etc.) are defined solely using
+references to these tokens (e.g., PROGRAM, ASSIGN). This makes the parser independent
+of the specific text representation of the tokens, leading to a cleaner and more
+maintainable grammar.
+2. Handling of ID for Individuals and Variables (Design Decision 1)
+The language specification notes that declared individuals and variables are
+syntactically indistinguishable, as both start with a lowercase letter. The grammar
+elegantly handles this ambiguity:
+A Single ID Token: A single token, ID, is defined in the lexer to match any identifier
+starting with a lowercase letter ([a-z] [a-zA-Z0-9]*).
+Context-Based Parsing: The parser determines the role of an ID based on its position
+within a parser rule. For instance:
+In individual_declaration, an ID is recognized as a declared individual.
+On the left side of an ASSIGN in a statement (e.g., x = ...), it is parsed as a variable.
+Inside an enumeration { } or on the right side of an assignment, it can be either a
+declared individual or a variable.
+This approach correctly parses valid programs and identifies errors (like ind4 = ...)
+without needing complex semantic checks at the parsing stage.
+
+3. The Central type_expression Rule (Design Decision 2)
+A core feature of this grammar is the type_expression rule, which provides a unified
+way to handle any construct that evaluates to a set of individuals.
+Recursive and Comprehensive: This rule is defined recursively to handle nested
+operations. It correctly parses all valid type forms:
+Named types (TYPE_ID).
+Variables holding types (ID).
+Anonymous enumerations ({ind1, x}).
+Logical operations (union(...), intersection(...), negation(...)).
+Simplifies Statement Rules: By encapsulating all type logic in type_expression, the
+main statement rule becomes much simpler and more readable. For example, the rules
+for "add individuals" (... BELONGS TYPE_ID) and "type assignment" (TYPE_ID ASSIGN ...)
+can simply use type_expression on one side of the statement, automatically allowing
+any valid type construct in that position.
+
+4. Enforcing Statement Structure and Constraints
+The grammar strictly enforces the three distinct types of statements allowed in the
+INSTRUCTIONS block by using alternation (|) in the statement rule.
+Variable Assignment: ID ASSIGN expression SEMI ensures only a variable (ID) can be
+the target of an assignment of an individual or a type.
+Adding Individuals: type_expression BELONGS TYPE_ID SEMI correctly restricts the
+target of a belongs operation to be a named type (TYPE_ID), preventing invalid syntax
+like ... belongs x; or ... belongs {ind5};.
+Type Assignment: TYPE_ID ASSIGN type_expression SEMI ensures that direct type
+assignments can only modify a named type (TYPE_ID), disallowing invalid statements like
+ind4 = intersection(...).
+
+This precise rule structure allows the parser to effectively validate program syntax
+and reject the malformed constructs shown in the "negative program" example. The
+combination of these design decisions results in a robust and accurate ANTLR v4
+grammar that correctly models the TI language.

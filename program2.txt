@@ -1,0 +1,11 @@
+PROGRAM
+    TYPES: Tipo1,Tipo2,Tipo3,tipo4;            //error
+    INDIVIDUALS: ind1, ind2, Ind3, ind4, ind5; //error
+
+    INSTRUCTIONS:
+       {ind1, Tipo1} belongs Tipo1; //error
+       x = ind3;
+       {ind1, x} belongs ind2; //error
+       x = ind2;
+       {ind5} belongs { ind5 }; //error
+       ind4 = intersection(ind5,x);
